@@ -9,8 +9,8 @@
 
 > Business people know what they want their agent to do. They just shouldn't need to write Python to say it.
 
-[![Tests](https://img.shields.io/badge/tests-259%20passed-brightgreen)](tests/)
-[![Python](https://img.shields.io/badge/python-3.9%2B-blue)](pyproject.toml)
+[![Tests](https://img.shields.io/badge/tests-368%20passed-brightgreen)](tests/)
+[![Python](https://img.shields.io/badge/python-3.10%2B-blue)](pyproject.toml)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 ---

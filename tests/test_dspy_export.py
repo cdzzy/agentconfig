@@ -290,6 +290,34 @@ class TestGeneratedRuntime:
         namespace, _ = _exec_generated(export_dspy_program(config))
         assert namespace["check_constraints"]("anything") == []
 
+    def test_required_keyword_and_max_length_branches(self):
+        config = _make_config(
+            constraints=[
+                Constraint(
+                    id="must-mention-refund",
+                    type=ConstraintType.REQUIRED_KEYWORD,
+                    description="Must mention the refund policy",
+                    keywords=["refund policy"],
+                ),
+                Constraint(
+                    id="caps-at-40",
+                    type=ConstraintType.MAX_LENGTH,
+                    description="Keep replies under 40 characters",
+                    max_chars=40,
+                ),
+            ]
+        )
+        namespace, _ = _exec_generated(export_dspy_program(config))
+        check = namespace["check_constraints"]
+
+        long_missing = (
+            "Here is a very long reply about the pricing plans that goes "
+            "way beyond forty characters without the phrase"
+        )
+        assert any("must-mention-refund" in item for item in check(long_missing))
+        assert any("caps-at-40" in item for item in check(long_missing))
+        assert check("Our refund policy covers unused seats.") == []
+
     def test_predict_mode_runs(self):
         config = _make_config()
         namespace, _ = _exec_generated(

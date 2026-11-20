@@ -39,7 +39,6 @@ import json
 import pprint
 import re
 from pathlib import Path
-from typing import Optional
 
 from agentconfig.semantic.config_gen import AgentConfig, ModelConfig
 from agentconfig.semantic.constraint import Constraint
@@ -123,7 +122,7 @@ def _instructions(config: AgentConfig, constraints: list[dict]) -> str:
 def export_dspy_program(
     config: AgentConfig,
     *,
-    module_name: Optional[str] = None,
+    module_name: str | None = None,
     reasoning: bool = True,
     include_optimizer: bool = True,
 ) -> str:
@@ -325,7 +324,7 @@ def save_dspy_program(
     config: AgentConfig,
     path: str,
     *,
-    module_name: Optional[str] = None,
+    module_name: str | None = None,
     reasoning: bool = True,
     include_optimizer: bool = True,
 ) -> str:

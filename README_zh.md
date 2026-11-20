@@ -4,9 +4,9 @@
 
 不再需要手写复杂的 prompt 工程。用普通语言描述你想要的智能体行为，agentconfig 自动生成结构化配置、约束规则和护栏策略。
 
-[![Python](https://img.shields.io/badge/Python-3.9+-blue)](pyproject.toml)
+[![Python](https://img.shields.io/badge/Python-3.10+-blue)](pyproject.toml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/tests-47%20passing-brightgreen)](tests/)
+[![Tests](https://img.shields.io/badge/tests-368%20passing-brightgreen)](tests/)
 
 [English](./README.md) | **中文**
 
@@ -221,6 +221,7 @@ python -m agentconfig.ui
 - [x] SKILL.md 导入兼容（SkillImporter）
 - [x] A2A（Agent2Agent）Card 导出
 - [x] **团队/组织配置共享**（`LayeredConfigResolver`：组织 → 团队 → 智能体三层继承，且只收紧不放宽的合并规则）✅ (v2.6.0)
+- [x] **DSPy 导出**（`export_dspy_program` / `save_dspy_program` —— Signature + Module 骨架，含 LM 映射、约束镜像与优化器模板）✅ (v2.7.0)
 - [ ] 配置模板市场（社区共享）
 - [ ] 自动重要性评分（LLM Judge）
 
@@ -272,6 +273,39 @@ resolver = LayeredConfigResolver.from_directory("configs/")
 
 如果需要在自有工具里复用同样的语义，可直接使用导出的 `deep_merge`、
 `merge_constraints` 与 `merge_config_data`。
+
+---
+
+## 导出到 DSPy
+
+AgentConfig 把业务意图编译成配置；DSPy 把提示词编译成程序。`export_dspy_program`
+把两者桥接起来：把一个 `AgentConfig` 转成可运行的 DSPy 骨架，让守护运行时的
+约束也同时塑造 DSPy 优化器要调优的提示词。
+
+```python
+from agentconfig import AgentConfig, save_dspy_program
+
+config = AgentConfig.load("support_bot.json")
+save_dspy_program(config, "support_bot_dspy.py")
+```
+
+生成的文件是自包含的（导出时不会导入 DSPy）：
+
+- `SupportBotSignature(dspy.Signature)` — docstring 携带系统提示词和每条约束描述；字段为 `user_input` → `answer`。
+- `SupportBotProgram(dspy.Module)` — 默认使用 `ChainOfThought`；传 `reasoning=False` 则改用普通 `Predict`。
+- `LM_ARGS` — provider 映射为 LiteLLM 风格的模型字符串（`openai/...`、`anthropic/...`、`ollama_chat/...`），外加 temperature、max tokens，以及设置过的 `api_base`。
+- `check_constraints(text)` — `ConstraintEngine` 的无依赖镜像，覆盖关键词、长度、语气、升级与自定义正则规则；`semantic_judge` 约束需要手工接线。
+- `build_program()` — 配置 `dspy.LM(**LM_ARGS)` 并返回模块。
+- 优化器模板 — 使用 `BootstrapFewShotWithRandomSearch`、`GEPA` 或 `SIMBA`（传 `include_optimizer=False` 可省略）。
+
+然后装上 DSPy 即可运行：
+
+```bash
+pip install dspy
+python support_bot_dspy.py
+```
+
+`module_name` 可覆盖生成的类基名。
 
 ---
 

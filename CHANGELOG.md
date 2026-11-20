@@ -4,6 +4,29 @@ All notable changes to AgentConfig are documented in this file.
 
 ## [Unreleased]
 
+### Docs
+
+- **zh-CN sync for DSPy export**: add the「导出到 DSPy」section to
+  `README_zh.md` (Signature / Module / LM_ARGS / `check_constraints` /
+  `build_program` / optimizer templates, with example code) and mark the
+  roadmap item as delivered in 2.7.0. The English README already covered it.
+- Refresh stale test-count and python-version badges in both READMEs
+  (259/47 → 368, `3.9+` → `3.10+`).
+
+### Changed
+
+- **Modern type hints**: switch `export_dspy_program` and
+  `save_dspy_program` signatures to `str | None` (Python 3.10+ syntax) and
+  drop the now-unused `typing.Optional` import. No behavior change.
+- **Reproducible lint**: pin `mypy==2.4.0` in CI to match the already-pinned
+  `ruff` version.
+
+### Tests
+
+- New test covering the previously-untested `required_keyword` and
+  `max_length` branches of the generated `check_constraints()` function
+  (367 → 368 passing).
+
 ### Changed
 
 - **CI hardening**: upgrade all pinned GitHub Actions to current major
