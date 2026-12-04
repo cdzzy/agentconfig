@@ -67,3 +67,10 @@ jobs:
 
       - name: Run tests
         run: pytest tests/ -v --tb=long
+
+      - name: Dependency audit
+        if: matrix.python-version == '3.12'
+        run: |
+          pip install pip-audit
+          python -m pip freeze > /tmp/ci-reqs.txt
+          pip-audit -r /tmp/ci-reqs.txt --skip-editable --disable-pip --no-deps

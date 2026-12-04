@@ -2,7 +2,25 @@
 
 All notable changes to AgentConfig are documented in this file.
 
-## [Unreleased]
+## [2.7.1] - 2026-12-04
+
+### Changed
+
+- **PEP 639 metadata**: declare `license = "MIT"` as an SPDX string and drop
+  the deprecated `License :: OSI Approved :: MIT License` classifier
+  (setuptools emits deprecation warnings for the old TOML-table form and
+  removes support by 2027-02).
+- **Typed distribution**: ship a `py.typed` marker (via
+  `[tool.setuptools] package-data`), so downstream type checkers consume
+  AgentConfig's inline annotations instead of treating the package as
+  untyped.
+
+### CI
+
+- **Dependency audit**: add a `pip-audit` step to the CI test job
+  (freeze → `pip-audit --skip-editable --disable-pip --no-deps`), so known
+  vulnerabilities in installed dependencies fail the build instead of going
+  unnoticed.
 
 ### Docs
 
